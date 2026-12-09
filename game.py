@@ -1,3 +1,5 @@
+DIRS = [(-1,-1), (-1, 0), (-1, 1), (0,-1), (0, 1), (1, -1), (1, 0), (1, 1)]
+
 class Game:
     def __init__(self, rows, cols):
         """Create an empty grid with given number of rows and columns."""
@@ -8,7 +10,6 @@ class Game:
 
     def tick(self):
         """Advance the grid by one generation."""
-        DIRS = [(-1,-1), (-1, 0), (-1, 1), (0,-1), (0, 1), (1, -1), (1, 0), (1, 1)]
         new_grid = [r.copy() for r in self.grid]
 
         for row in range(1, (self.rows + 2) - 1):

@@ -17,10 +17,6 @@ class NewGamePopup(ctk.CTkToplevel):
         self.title('New Game')
         self.result = (None, None)
 
-        self.rowconfigure(0, weight=1, uniform='rows')
-        self.rowconfigure(0, weight=2, uniform='rows')
-        self.rowconfigure(0, weight=1, uniform='rows')
-
         self.title_frame = ctk.CTkFrame(self)
         self.title_frame.grid(row=0, column=0, sticky='nsew')
         self.lbl_main = ctk.CTkLabel(self.title_frame, text="Enter the game's dimensions", font=ctk.CTkFont(size=16))
@@ -68,7 +64,7 @@ class NewGamePopup(ctk.CTkToplevel):
         self.destroy()
 
     def validate(self, val: str) -> bool:
-        if val.isnumeric():
+        if val.isdecimal():
             if int(val) > 0 and int(val) <= 30: return True
         return False
 
@@ -79,6 +75,7 @@ class NewGamePopup(ctk.CTkToplevel):
 class App(ctk.CTk):
     def __init__(self, game=None):
         super().__init__()
+        self.protocol("WM_DELETE_WINDOW", self.stop_app)
 
         if game is None:
             self.read_game_size()
@@ -122,14 +119,12 @@ class App(ctk.CTk):
 
     def read_game_size(self):
         dialog = NewGamePopup()
-        try:
-            x, y = dialog.get_response()
-            if x is None or y is None: 
-                self.destroy()
-                return
-            self.game = Game(y,x)
-        except ValueError:
-            self.read_game_size()
+        x, y = dialog.get_response()
+        if x is None or y is None: 
+            self.destroy()
+            return
+        self.game = Game(x,y)
+  
     
     def draw_game(self):
         self.game_canvas.delete('all')
