@@ -6,11 +6,17 @@ ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('dark-blue')
 
 class App(ctk.CTk):
-    def __init__(self, game):
+    def __init__(self, game=None):
         super().__init__()
 
-        self.game = game
-        self.id_grid = [[0]*len(game.grid) for _ in range(len(game.grid[0]))]
+        if game is None:
+            dialog = ctk.CTkInputDialog(text="Enter game size as (WWxHH):", title="New Game")
+            x, y = dialog.get_input().split('x')
+            self.game = Game(int(x), int(y))
+        else:
+            self.game = game
+        
+        self.id_grid = [[0]*len(self.game.grid[0]) for _ in range(len(self.game.grid))]
         self.after_id = None
         self.initial_grid = self.game.grid
 
@@ -30,10 +36,12 @@ class App(ctk.CTk):
 
         button_width = 80
         button_font_size = 24
-        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.step).pack(side="left", padx=(10,5), pady=10, fill='both', expand=True)
-        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.start).pack(side="left",padx=5, pady=10, fill='both', expand=True)
-        self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.stop).pack(side="left",padx=5, pady=10, fill='both', expand=True)
-        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.reset).pack(side="left",padx=(5,10), pady=10, fill='both', expand=True)
+        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.step, fg_color="#425ba6").pack(side="left", padx=(10,5), pady=10, fill='both', expand=True)
+        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.start, fg_color="#425ba6")
+        self.button_start.pack(side="left",padx=5, pady=10, fill='both', expand=True)
+        self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.stop, fg_color='grey')
+        self.button_stop.pack(side="left",padx=5, pady=10, fill='both', expand=True)
+        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.reset, fg_color="#425ba6").pack(side="left",padx=(5,10), pady=10, fill='both', expand=True)
 
         self.game_canvas = tk.Canvas(self.game_frame, bg='#1e1e1e', highlightthickness=0)
         self.game_canvas.pack(fill='both', expand=True, padx=10, pady=10)
@@ -51,14 +59,12 @@ class App(ctk.CTk):
         rows = self.game.rows
         cols = self.game.cols
 
-        if total_height > total_width:
-            self.cell_size = total_width // (cols-2)
-            pos_x = 0
-            pos_y = (total_height - self.cell_sizeze * (rows-2)) // 2 
-        else:
-            self.cell_size = total_height // (rows-2)
-            pos_x = (total_width - self.cell_size * (cols-2)) // 2
-            pos_y = 0
+        cell_size_w = total_width // (cols-2)
+        cell_size_h = total_height // (rows-2)
+
+        self.cell_size = min(cell_size_h, cell_size_w)
+        pos_y = (total_height - self.cell_size * (rows-2)) // 2
+        pos_x = (total_width - self.cell_size * (cols-2)) // 2
 
         self.start_x = pos_x  
         self.start_y = pos_y
@@ -81,19 +87,23 @@ class App(ctk.CTk):
         
     def start(self):
         if self.after_id is None:
-            self.initial_grid = self.game.grid                  
+            self.initial_grid = self.game.grid
+            self.button_start.configure(fg_color='grey')
+            self.button_stop.configure(fg_color="#425ba6")            
             self.run()
 
     def stop(self):
         if self.after_id is not None:
             self.after_cancel(self.after_id)         
             self.after_id = None
-
+            self.button_stop.configure(fg_color='grey')
+            self.button_start.configure(fg_color="#425ba6")
+            
     def reset(self):
         self.stop()
         self.game.grid = self.initial_grid
-        self.draw_game()
-
+        self.draw_game() 
+    
     def on_canvas_click(self, event):
         pos_x = event.x
         pos_y = event.y
@@ -101,7 +111,7 @@ class App(ctk.CTk):
         row = (pos_y - self.start_y) // self.cell_size
         col = (pos_x - self.start_x) // self.cell_size
 
-        if row < self.game.rows and row > 0 and col < self.game.cols and col > 0:
+        if row < self.game.rows and row >= 0 and col < self.game.cols and col >= 0:
             self.game.change_tile(row, col)
             self.draw_game()
 
