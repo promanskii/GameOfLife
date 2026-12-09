@@ -13,11 +13,10 @@ def print_grid(grid):
     print(output)
 
 gm = Game(ROWS, COLS)
-gm.change_tile(0,0)
-gm.change_tile(0,1)
 gm.change_tile(1,0)
-gm.change_tile(2,1)
+gm.change_tile(1,1)
 gm.change_tile(1,2)
+
 print('-----------------------')
 print_grid(gm.grid)
 print('-----------------------')

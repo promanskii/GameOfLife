@@ -8,20 +8,19 @@ class Game:
 
     def tick(self):
         """Advance the grid by one generation."""
-        DIRS = [(-1,-1), (-1, 0), (0, -1), (1,0), (0, 1), (1, 1), (1, -1), (-1, 1)]
+        DIRS = [(-1,-1), (-1, 0), (-1, 1), (0,-1), (0, 1), (1, -1), (1, 0), (1, 1)]
+        new_grid = [r.copy() for r in self.grid]
 
         for row in range(1, self.rows - 1):
             for col in range(1, self.cols - 1):
                 alive_neighbours = 0
-                
                 for dr, dc in DIRS:
-                    if self.grid[row + dr][row + dc]: alive_neighbours += 1
-                
+                    if self.grid[row + dr][col + dc]: alive_neighbours += 1
                 if self.grid[row][col] and (alive_neighbours < 2 or alive_neighbours > 3):
-                    self.grid[row][col] = False
-                
+                    new_grid[row][col] = False
                 elif not self.grid[row][col] and alive_neighbours == 3:
-                    self.grid[row][col] = True
+                    new_grid[row][col] = True
+        self.grid = new_grid
                 
     def change_tile(self, row, col):
         """Toggle the tile state at given position."""
