@@ -5,6 +5,10 @@ from game import Game
 ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('dark-blue')
 
+#TODO
+class NewGamePopup(ctk.CTkToplevel):
+    pass
+
 class App(ctk.CTk):
     def __init__(self, game=None):
         super().__init__()
@@ -53,7 +57,7 @@ class App(ctk.CTk):
         try:
             x, y = dialog.get_input().split('x')
             self.game = Game(int(y), int(x))
-        except:
+        except ValueError:
             self.read_game_size()
     
     def draw_game(self):
