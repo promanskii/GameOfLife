@@ -11,6 +11,8 @@ class App(ctk.CTk):
 
         self.game = game
         self.id_grid = [[0]*len(game.grid) for _ in range(len(game.grid[0]))]
+        self.after_id = None
+        self.initial_grid = self.game.grid
 
         self.title('The Game of Life')
         self.geometry('400x500')
@@ -28,10 +30,10 @@ class App(ctk.CTk):
 
         button_width = 80
         button_font_size = 24
-        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size)).pack(side="left", padx=(10,5), pady=10, fill='both', expand=True)
-        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size)).pack(side="left",padx=5, pady=10, fill='both', expand=True)
-        self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size)).pack(side="left",padx=5, pady=10, fill='both', expand=True)
-        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size)).pack(side="left",padx=(5,10), pady=10, fill='both', expand=True)
+        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.step).pack(side="left", padx=(10,5), pady=10, fill='both', expand=True)
+        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.start).pack(side="left",padx=5, pady=10, fill='both', expand=True)
+        self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.stop).pack(side="left",padx=5, pady=10, fill='both', expand=True)
+        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.reset).pack(side="left",padx=(5,10), pady=10, fill='both', expand=True)
 
         self.game_canvas = tk.Canvas(self.game_frame, bg='#1e1e1e', highlightthickness=0)
         self.game_canvas.pack(fill='both', expand=True, padx=10, pady=10)
@@ -65,6 +67,29 @@ class App(ctk.CTk):
                 pos_x += size
             pos_y += size
             pos_x = start_x
+
+    def step(self):
+        self.game.tick()
+        self.draw_game()
+
+    def run(self):
+        self.step()
+        self.after_id = self.after(500, self.run)
+        
+    def start(self):
+        if self.after_id is None:
+            self.initial_grid = self.game.grid                  
+            self.run()
+
+    def stop(self):
+        if self.after_id is not None:
+            self.after_cancel(self.after_id)         
+            self.after_id = None
+
+    def reset(self):
+        self.stop()
+        self.game.grid = self.initial_grid
+        self.draw_game()
 
 if __name__ == "__main__":
     App().mainloop()
