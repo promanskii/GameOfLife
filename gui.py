@@ -5,9 +5,71 @@ from game import Game
 ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('dark-blue')
 
-#TODO
 class NewGamePopup(ctk.CTkToplevel):
-    pass
+    def __init__(self):
+        super().__init__()
+        self.resizable(False, False)
+        self.title('New Game')
+        self.result = (None, None)
+
+        self.rowconfigure(0, weight=1, uniform='rows')
+        self.rowconfigure(0, weight=2, uniform='rows')
+        self.rowconfigure(0, weight=1, uniform='rows')
+
+        self.title_frame = ctk.CTkFrame(self)
+        self.title_frame.grid(row=0, column=0, sticky='nsew')
+        self.lbl_main = ctk.CTkLabel(self.title_frame, text="Enter the game's dimensions", font=ctk.CTkFont(size=16))
+        self.lbl_main.pack(fill='both', pady=(10,10))
+
+        self.entry_frame = ctk.CTkFrame(self)
+        self.entry_frame.grid(row=1, column=0, sticky='nsew')
+        self.entry_frame.columnconfigure(0, weight=1)
+        self.entry_frame.columnconfigure(1, weight=1)
+        self.entry_frame.rowconfigure(0, weight=1)
+        self.entry_frame.rowconfigure(1, weight=1)
+
+        self.lbl_width = ctk.CTkLabel(self.entry_frame, text='Width:')
+        self.lbl_width.grid(row=0, column=0, sticky='wns', padx=21)
+
+        self.lbl_height = ctk.CTkLabel(self.entry_frame, text='Height:')
+        self.lbl_height.grid(row=0, column=1, sticky='wns', padx=11)
+
+        self.entry_width = ctk.CTkEntry(self.entry_frame, width=80, placeholder_text='Number')
+        self.entry_width.grid(row=1, column=0, sticky='nsew', padx=(20,10), pady=10)
+
+        self.entry_height = ctk.CTkEntry(self.entry_frame, width=80, placeholder_text='Number')
+        self.entry_height.grid(row=1, column=1, sticky='nsew', padx=(10,20), pady=10)
+
+        self.btn_frame = ctk.CTkFrame(self)
+        self.btn_frame.grid(row=2, column=0, sticky='nsew')
+
+        self.btn_quit = ctk.CTkButton(self.btn_frame, text='Quit', command=self.on_quit_click)
+        self.btn_quit.pack(side="left",padx=(20,10), pady=(10,20), fill='both', expand=True)
+
+        self.btn_save = ctk.CTkButton(self.btn_frame, text='Save', command=self.on_save_click)
+        self.btn_save.pack(side="left",padx=(10,20), pady=(10,20), fill='both', expand=True)
+        self.btn_save.focus()
+        self.btn_save.bind('<Return>', lambda e: self.on_save_click())
+
+    def on_save_click(self):
+        x, y = self.entry_height.get(), self.entry_width.get()
+        if self.validate(x) and self.validate(y):
+            self.result = (int(x), int(y))
+            self.destroy()
+        else:
+            self.lbl_main.configure(text='Value must be a number beetwen 1 and 30!', text_color='red',  font=ctk.CTkFont(size=12))
+
+    def on_quit_click(self):
+        self.destroy()
+
+    def validate(self, val: str) -> bool:
+        if val.isnumeric():
+            if int(val) > 0 and int(val) <= 30: return True
+        return False
+
+    def get_response(self):
+        self.master.wait_window(self)
+        return self.result
 
 class App(ctk.CTk):
     def __init__(self, game=None):
@@ -15,6 +77,7 @@ class App(ctk.CTk):
 
         if game is None:
             self.read_game_size()
+            #popup = NewGamePopup()
         else:
             self.game = game
         
@@ -53,10 +116,11 @@ class App(ctk.CTk):
         self.draw_game()        
 
     def read_game_size(self):
-        dialog = ctk.CTkInputDialog(text="Enter game size as (WWxHH):", title="New Game")
+        #dialog = ctk.CTkInputDialog(text="Enter game size as (WWxHH):", title="New Game")
+        dialog = NewGamePopup()
         try:
-            x, y = dialog.get_input().split('x')
-            self.game = Game(int(y), int(x))
+            x, y = dialog.get_response()
+            self.game = Game(y,x)
         except ValueError:
             self.read_game_size()
     
