@@ -5,6 +5,11 @@ from game import Game
 ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('dark-blue')
 
+COLOR_MAIN = '#425ba6'
+COLOR_SECONDARY = "#5a6a9b"
+COLOR_BG_MAIN = '#1e1e1e'
+COLOR_BG_SECONDARY = '#2f2f2f'
+
 class NewGamePopup(ctk.CTkToplevel):
     def __init__(self):
         super().__init__()
@@ -43,10 +48,10 @@ class NewGamePopup(ctk.CTkToplevel):
         self.btn_frame = ctk.CTkFrame(self)
         self.btn_frame.grid(row=2, column=0, sticky='nsew')
 
-        self.btn_quit = ctk.CTkButton(self.btn_frame, text='Quit', command=self.on_quit_click)
+        self.btn_quit = ctk.CTkButton(self.btn_frame, text='Quit', command=self.on_quit_click, fg_color=COLOR_MAIN)
         self.btn_quit.pack(side="left",padx=(20,10), pady=(10,20), fill='both', expand=True)
 
-        self.btn_save = ctk.CTkButton(self.btn_frame, text='Save', command=self.on_save_click)
+        self.btn_save = ctk.CTkButton(self.btn_frame, text='Save', command=self.on_save_click, fg_color=COLOR_MAIN)
         self.btn_save.pack(side="left",padx=(10,20), pady=(10,20), fill='both', expand=True)
         self.btn_save.focus()
         self.btn_save.bind('<Return>', lambda e: self.on_save_click())
@@ -80,7 +85,6 @@ class App(ctk.CTk):
         else:
             self.game = game
         
-        self.id_grid = [[0]*len(self.game.grid[0]) for _ in range(len(self.game.grid))]
         self.after_id = None
         self.initial_grid = [r.copy() for r in self.game.grid]
 
@@ -98,16 +102,18 @@ class App(ctk.CTk):
         self.button_frame = ctk.CTkFrame(self)
         self.button_frame.grid(row=1, column=0, sticky='nsew', padx=10, pady=10)
 
-        button_width = 80
+        button_width = 60
         button_font_size = 24
-        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.step, fg_color="#425ba6").pack(side="left", padx=(10,5), pady=10, fill='both', expand=True)
-        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.start, fg_color="#425ba6")
-        self.button_start.pack(side="left",padx=5, pady=10, fill='both', expand=True)
+        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.step, fg_color=COLOR_MAIN)
+        self.button_tick.pack(side="left", padx=(20,10), pady=20, fill='both', expand=True)
+        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.start, fg_color=COLOR_MAIN)
+        self.button_start.pack(side="left",padx=10, pady=20, fill='both', expand=True)
         self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.stop, fg_color='grey')
-        self.button_stop.pack(side="left",padx=5, pady=10, fill='both', expand=True)
-        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.reset, fg_color="#425ba6").pack(side="left",padx=(5,10), pady=10, fill='both', expand=True)
+        self.button_stop.pack(side="left",padx=10, pady=20, fill='both', expand=True)
+        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.reset, fg_color=COLOR_MAIN)
+        self.button_reset.pack(side="left",padx=(10,20), pady=20, fill='both', expand=True)
 
-        self.game_canvas = tk.Canvas(self.game_frame, bg='#1e1e1e', highlightthickness=0)
+        self.game_canvas = tk.Canvas(self.game_frame, bg=COLOR_BG_MAIN, highlightthickness=0)
         self.game_canvas.pack(fill='both', expand=True, padx=10, pady=10)
         self.game_canvas.bind('<Configure>', lambda event: self.draw_game())
         self.game_canvas.bind('<Button-1>', lambda event: self.on_canvas_click(event))
@@ -147,7 +153,7 @@ class App(ctk.CTk):
 
         for row in range(rows):
             for col in range(cols):
-                self.id_grid[row][col] = self.game_canvas.create_rectangle(pos_x, pos_y, pos_x + size, pos_y + size, fill=("#425ba6" if self.game.get_tile(row, col) else '#2f2f2f'), outline="#1e1e1e")
+                self.game_canvas.create_rectangle(pos_x, pos_y, pos_x + size, pos_y + size, fill=(COLOR_MAIN if self.game.get_tile(row, col) else COLOR_BG_SECONDARY), outline=COLOR_BG_MAIN)
                 pos_x += size
             pos_y += size
             pos_x = self.start_x
@@ -164,7 +170,7 @@ class App(ctk.CTk):
         if self.after_id is None:
             self.initial_grid = [r.copy() for r in self.game.grid]
             self.button_start.configure(fg_color='grey')
-            self.button_stop.configure(fg_color="#425ba6")            
+            self.button_stop.configure(fg_color=COLOR_MAIN)    
             self.run()
 
     def stop(self):
@@ -172,7 +178,7 @@ class App(ctk.CTk):
             self.after_cancel(self.after_id)         
             self.after_id = None
             self.button_stop.configure(fg_color='grey')
-            self.button_start.configure(fg_color="#425ba6")
+            self.button_start.configure(fg_color=COLOR_MAIN)
             
     def reset(self):
         self.stop()
