@@ -6,8 +6,12 @@ ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('dark-blue')
 
 class App(ctk.CTk):
-    def __init__(self, grid):
+    def __init__(self, game):
         super().__init__()
+
+        self.game = game
+        self.id_grid = [[0]*len(game.grid) for _ in range(len(game.grid[0]))]
+
         self.title('The Game of Life')
         self.geometry('400x500')
         self.minsize(400, 500)
@@ -29,10 +33,38 @@ class App(ctk.CTk):
         self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size)).pack(side="left",padx=5, pady=10, fill='both', expand=True)
         self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size)).pack(side="left",padx=(5,10), pady=10, fill='both', expand=True)
 
-        tk.Canvas(self.game_frame, bg='#1e1e1e', highlightthickness=0).pack(fill='both', expand=True)
+        self.game_canvas = tk.Canvas(self.game_frame, bg='#1e1e1e', highlightthickness=0)
+        self.game_canvas.pack(fill='both', expand=True, padx=10, pady=10)
+        self.game_canvas.bind('<Configure>', lambda envent: self.draw_game())
+        self.update_idletasks()
+        self.draw_game()        
 
-    def draw_game(self, grid):
-        
+    def draw_game(self):
+        self.game_canvas.delete('all')
+
+        total_height = self.game_canvas.winfo_height()
+        total_width = self.game_canvas.winfo_width()
+
+        rows = self.game.rows
+        cols = self.game.cols
+
+        if total_height > total_width:
+            size = total_width // (cols-2)
+            pos_x = 0
+            pos_y = (total_height - size * (rows-2)) // 2 
+        else:
+            size = total_height // (rows-2)
+            pos_x = (total_width - size * (cols-2)) // 2
+            pos_y = 0
+
+        start_x = pos_x  
+
+        for row in range(1, rows-1):
+            for col in range(1, cols-1):
+                self.id_grid[row][col] = self.game_canvas.create_rectangle(pos_x, pos_y, pos_x + size, pos_y + size, fill=("#425ba6" if self.game.grid[row][col] else '#2f2f2f'), outline="#1e1e1e")
+                pos_x += size
+            pos_y += size
+            pos_x = start_x
 
 if __name__ == "__main__":
     App().mainloop()
