@@ -1,18 +1,34 @@
 class Game:
     def __init__(self, rows, cols):
         """Create an empty grid with given number of rows and columns."""
-        self.rows = rows
-        self.cols = cols
+        #+2 added for padding
+        self.rows = rows + 2
+        self.cols = cols + 2
         self.grid = [([False] * cols) for _ in range(rows)]
 
     def tick(self):
         """Advance the grid by one generation."""
-        pass
+        DIRS = [(-1,-1), (-1, 0), (0, -1), (1,0), (0, 1), (1, 1), (1, -1), (-1, 1)]
 
+        for row in range(1, self.rows - 1):
+            for col in range(1, self.cols - 1):
+                cell = self.grid[row][col]
+                alive_neighbours = 0
+                for dr, dc in DIRS:
+                    if self.grid[row + dr][row + dc]: alive_neighbours += 1
+                if cell and (alive_neighbours < 2 or alive_neighbours > 3):
+                    not cell
+                elif not cell and alive_neighbours == 3:
+                    not cell 
+                
+
+                
     def change_tile(self, row, col):
-        """Switch the tile state at given position."""
+        """Toggle the tile state at given position."""
+        row, col = row + 1, col + 1
         self.grid[row][col] = not self.grid[row][col]
 
     def get_tile(self, row, col) -> bool:
-        """Get current value of the tile at given postion."""
+        """Get current value of the tile at given position."""
+        row, col = row + 1, col + 1
         return self.grid[row][col]
