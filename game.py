@@ -4,7 +4,7 @@ class Game:
         #+2 added for padding
         self.rows = rows + 2
         self.cols = cols + 2
-        self.grid = [([False] * cols) for _ in range(rows)]
+        self.grid = [([False] * self.cols) for _ in range(self.rows)]
 
     def tick(self):
         """Advance the grid by one generation."""
@@ -17,9 +17,9 @@ class Game:
                 for dr, dc in DIRS:
                     if self.grid[row + dr][row + dc]: alive_neighbours += 1
                 if cell and (alive_neighbours < 2 or alive_neighbours > 3):
-                    not cell
+                    self.grid[row][col] = False
                 elif not cell and alive_neighbours == 3:
-                    not cell 
+                    self.grid[row][col] = True
                 
 
                 
