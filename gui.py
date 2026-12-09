@@ -3,12 +3,17 @@ import tkinter as tk
 from game import Game
 
 ctk.set_appearance_mode('dark')
-ctk.set_default_color_theme('dark-blue')
+ctk.set_default_color_theme('gold')
 
-COLOR_MAIN = '#425ba6'
-COLOR_SECONDARY = "#5a6a9b"
-COLOR_BG_MAIN = '#1e1e1e'
-COLOR_BG_SECONDARY = '#2f2f2f'
+def pick(color):
+    if isinstance(color, (list, tuple)):
+        return color[1] if ctk.get_appearance_mode() == "Dark" else color[0]
+    return color
+
+COLOR_MAIN = pick(ctk.ThemeManager.theme["CTkButton"]["fg_color"])
+COLOR_SECONDARY = pick(ctk.ThemeManager.theme["CTkButton"]["hover_color"])
+COLOR_BG_MAIN = pick(ctk.ThemeManager.theme["CTk"]["fg_color"])
+COLOR_BG_SECONDARY = pick(ctk.ThemeManager.theme["CTkFrame"]["fg_color"])      
 
 class NewGamePopup(ctk.CTkToplevel):
     def __init__(self):
@@ -44,10 +49,10 @@ class NewGamePopup(ctk.CTkToplevel):
         self.btn_frame = ctk.CTkFrame(self)
         self.btn_frame.grid(row=2, column=0, sticky='nsew')
 
-        self.btn_quit = ctk.CTkButton(self.btn_frame, text='Quit', command=self.on_quit_click, fg_color=COLOR_MAIN)
+        self.btn_quit = ctk.CTkButton(self.btn_frame, text='Quit', command=self.on_quit_click)
         self.btn_quit.pack(side="left",padx=(20,10), pady=(10,20), fill='both', expand=True)
 
-        self.btn_save = ctk.CTkButton(self.btn_frame, text='Save', command=self.on_save_click, fg_color=COLOR_MAIN)
+        self.btn_save = ctk.CTkButton(self.btn_frame, text='Save', command=self.on_save_click)
         self.btn_save.pack(side="left",padx=(10,20), pady=(10,20), fill='both', expand=True)
         self.btn_save.focus()
         self.btn_save.bind('<Return>', lambda e: self.on_save_click())
@@ -101,13 +106,13 @@ class App(ctk.CTk):
 
         button_width = 60
         button_font_size = 24
-        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.step, fg_color=COLOR_MAIN)
+        self.button_tick = ctk.CTkButton(self.button_frame, text='⏭', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.step)
         self.button_tick.pack(side="left", padx=(20,10), pady=20, fill='both', expand=True)
-        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.start, fg_color=COLOR_MAIN)
+        self.button_start = ctk.CTkButton(self.button_frame, text='▶', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.start)
         self.button_start.pack(side="left",padx=10, pady=20, fill='both', expand=True)
-        self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.stop, fg_color='grey')
+        self.button_stop = ctk.CTkButton(self.button_frame, text='⏸', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.stop, state="disabled")
         self.button_stop.pack(side="left",padx=10, pady=20, fill='both', expand=True)
-        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.reset, fg_color=COLOR_MAIN)
+        self.button_reset = ctk.CTkButton(self.button_frame, text='↺', width=button_width, font=ctk.CTkFont(size=button_font_size), command=self.reset)
         self.button_reset.pack(side="left",padx=(10,20), pady=20, fill='both', expand=True)
 
         self.game_canvas = tk.Canvas(self.game_frame, bg=COLOR_BG_MAIN, highlightthickness=0)
@@ -163,17 +168,17 @@ class App(ctk.CTk):
         
     def start(self):
         if self.after_id is None:
-            self.initial_grid = [r.copy() for r in self.game.grid]
-            self.button_start.configure(fg_color='grey')
-            self.button_stop.configure(fg_color=COLOR_MAIN)    
+            self.initial_grid = [r.copy() for r in self.game.grid] 
             self.run()
+            self.button_start.configure(state="disabled")
+            self.button_stop.configure(state="enabled")
 
     def stop(self):
         if self.after_id is not None:
-            self.after_cancel(self.after_id)         
+            self.after_cancel(self.after_id)
+            self.button_start.configure(state="enabled")
+            self.button_stop.configure(state="disabled")        
             self.after_id = None
-            self.button_stop.configure(fg_color='grey')
-            self.button_start.configure(fg_color=COLOR_MAIN)
             
     def reset(self):
         self.stop()
