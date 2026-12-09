@@ -10,9 +10,7 @@ class App(ctk.CTk):
         super().__init__()
 
         if game is None:
-            dialog = ctk.CTkInputDialog(text="Enter game size as (WWxHH):", title="New Game")
-            x, y = dialog.get_input().split('x')
-            self.game = Game(int(x), int(y))
+            self.read_game_size()
         else:
             self.game = game
         
@@ -50,6 +48,14 @@ class App(ctk.CTk):
         self.update_idletasks()
         self.draw_game()        
 
+    def read_game_size(self):
+        dialog = ctk.CTkInputDialog(text="Enter game size as (WWxHH):", title="New Game")
+        try:
+            x, y = dialog.get_input().split('x')
+            self.game = Game(int(y), int(x))
+        except:
+            self.read_game_size()
+    
     def draw_game(self):
         self.game_canvas.delete('all')
 
