@@ -77,13 +77,12 @@ class App(ctk.CTk):
 
         if game is None:
             self.read_game_size()
-            #popup = NewGamePopup()
         else:
             self.game = game
         
         self.id_grid = [[0]*len(self.game.grid[0]) for _ in range(len(self.game.grid))]
         self.after_id = None
-        self.initial_grid = self.game.grid
+        self.initial_grid = [r.copy() for r in self.game.grid]
 
         self.title('The Game of Life')
         self.geometry('400x500')
@@ -116,10 +115,12 @@ class App(ctk.CTk):
         self.draw_game()        
 
     def read_game_size(self):
-        #dialog = ctk.CTkInputDialog(text="Enter game size as (WWxHH):", title="New Game")
         dialog = NewGamePopup()
         try:
             x, y = dialog.get_response()
+            if x is None or y is None: 
+                self.destroy()
+                return
             self.game = Game(y,x)
         except ValueError:
             self.read_game_size()
@@ -133,20 +134,20 @@ class App(ctk.CTk):
         rows = self.game.rows
         cols = self.game.cols
 
-        cell_size_w = total_width // (cols-2)
-        cell_size_h = total_height // (rows-2)
+        cell_size_w = total_width // cols
+        cell_size_h = total_height // rows
 
         self.cell_size = min(cell_size_h, cell_size_w)
-        pos_y = (total_height - self.cell_size * (rows-2)) // 2
-        pos_x = (total_width - self.cell_size * (cols-2)) // 2
+        pos_y = (total_height - self.cell_size * rows) // 2
+        pos_x = (total_width - self.cell_size * cols) // 2
 
         self.start_x = pos_x  
         self.start_y = pos_y
         size = self.cell_size
 
-        for row in range(1, rows-1):
-            for col in range(1, cols-1):
-                self.id_grid[row][col] = self.game_canvas.create_rectangle(pos_x, pos_y, pos_x + size, pos_y + size, fill=("#425ba6" if self.game.grid[row][col] else '#2f2f2f'), outline="#1e1e1e")
+        for row in range(rows):
+            for col in range(cols):
+                self.id_grid[row][col] = self.game_canvas.create_rectangle(pos_x, pos_y, pos_x + size, pos_y + size, fill=("#425ba6" if self.game.get_tile(row, col) else '#2f2f2f'), outline="#1e1e1e")
                 pos_x += size
             pos_y += size
             pos_x = self.start_x
@@ -161,7 +162,7 @@ class App(ctk.CTk):
         
     def start(self):
         if self.after_id is None:
-            self.initial_grid = self.game.grid
+            self.initial_grid = [r.copy() for r in self.game.grid]
             self.button_start.configure(fg_color='grey')
             self.button_stop.configure(fg_color="#425ba6")            
             self.run()
@@ -189,7 +190,11 @@ class App(ctk.CTk):
             self.game.change_tile(row, col)
             self.draw_game()
 
-
+    def stop_app(self):
+        if self.after_id is not None:
+            self.after_cancel(self.after_id)         
+            self.after_id = None
+        self.destroy()
 
 if __name__ == "__main__":
     App().mainloop()

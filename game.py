@@ -2,17 +2,17 @@ class Game:
     def __init__(self, rows, cols):
         """Create an empty grid with given number of rows and columns."""
         #+2 added for padding
-        self.rows = rows + 2
-        self.cols = cols + 2
-        self.grid = [([False] * self.cols) for _ in range(self.rows)]
+        self.rows = rows
+        self.cols = cols
+        self.grid = [([False] * (self.cols + 2)) for _ in range((self.rows + 2))]
 
     def tick(self):
         """Advance the grid by one generation."""
         DIRS = [(-1,-1), (-1, 0), (-1, 1), (0,-1), (0, 1), (1, -1), (1, 0), (1, 1)]
         new_grid = [r.copy() for r in self.grid]
 
-        for row in range(1, self.rows - 1):
-            for col in range(1, self.cols - 1):
+        for row in range(1, (self.rows + 2) - 1):
+            for col in range(1, (self.cols + 2) - 1):
                 alive_neighbours = 0
                 for dr, dc in DIRS:
                     if self.grid[row + dr][col + dc]: alive_neighbours += 1
