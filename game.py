@@ -4,12 +4,15 @@ class Game:
         self.rows = rows
         self.cols = cols
         self.grid = [([False] * cols) for _ in range(rows)]
+
     def tick(self):
         """Advance the grid by one generation."""
         pass
-    def change_tile(self):
+
+    def change_tile(self, row, col):
         """Switch the tile state at given position."""
-        pass
-    def get_tile(self):
+        self.grid[row][col] = not self.grid[row][col]
+
+    def get_tile(self, row, col) -> bool:
         """Get current value of the tile at given postion."""
-        pass
+        return self.grid[row][col]
