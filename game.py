@@ -12,16 +12,16 @@ class Game:
 
         for row in range(1, self.rows - 1):
             for col in range(1, self.cols - 1):
-                cell = self.grid[row][col]
                 alive_neighbours = 0
+                
                 for dr, dc in DIRS:
                     if self.grid[row + dr][row + dc]: alive_neighbours += 1
-                if cell and (alive_neighbours < 2 or alive_neighbours > 3):
-                    self.grid[row][col] = False
-                elif not cell and alive_neighbours == 3:
-                    self.grid[row][col] = True
                 
-
+                if self.grid[row][col] and (alive_neighbours < 2 or alive_neighbours > 3):
+                    self.grid[row][col] = False
+                
+                elif not self.grid[row][col] and alive_neighbours == 3:
+                    self.grid[row][col] = True
                 
     def change_tile(self, row, col):
         """Toggle the tile state at given position."""
