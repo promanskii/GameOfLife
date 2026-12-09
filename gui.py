@@ -37,7 +37,8 @@ class App(ctk.CTk):
 
         self.game_canvas = tk.Canvas(self.game_frame, bg='#1e1e1e', highlightthickness=0)
         self.game_canvas.pack(fill='both', expand=True, padx=10, pady=10)
-        self.game_canvas.bind('<Configure>', lambda envent: self.draw_game())
+        self.game_canvas.bind('<Configure>', lambda event: self.draw_game())
+        self.game_canvas.bind('<Button-1>', lambda event: self.on_canvas_click(event))
         self.update_idletasks()
         self.draw_game()        
 
@@ -51,22 +52,24 @@ class App(ctk.CTk):
         cols = self.game.cols
 
         if total_height > total_width:
-            size = total_width // (cols-2)
+            self.cell_size = total_width // (cols-2)
             pos_x = 0
-            pos_y = (total_height - size * (rows-2)) // 2 
+            pos_y = (total_height - self.cell_sizeze * (rows-2)) // 2 
         else:
-            size = total_height // (rows-2)
-            pos_x = (total_width - size * (cols-2)) // 2
+            self.cell_size = total_height // (rows-2)
+            pos_x = (total_width - self.cell_size * (cols-2)) // 2
             pos_y = 0
 
-        start_x = pos_x  
+        self.start_x = pos_x  
+        self.start_y = pos_y
+        size = self.cell_size
 
         for row in range(1, rows-1):
             for col in range(1, cols-1):
                 self.id_grid[row][col] = self.game_canvas.create_rectangle(pos_x, pos_y, pos_x + size, pos_y + size, fill=("#425ba6" if self.game.grid[row][col] else '#2f2f2f'), outline="#1e1e1e")
                 pos_x += size
             pos_y += size
-            pos_x = start_x
+            pos_x = self.start_x
 
     def step(self):
         self.game.tick()
@@ -90,6 +93,19 @@ class App(ctk.CTk):
         self.stop()
         self.game.grid = self.initial_grid
         self.draw_game()
+
+    def on_canvas_click(self, event):
+        pos_x = event.x
+        pos_y = event.y
+
+        row = (pos_y - self.start_y) // self.cell_size
+        col = (pos_x - self.start_x) // self.cell_size
+
+        if row < self.game.rows and row > 0 and col < self.game.cols and col > 0:
+            self.game.change_tile(row, col)
+            self.draw_game()
+
+
 
 if __name__ == "__main__":
     App().mainloop()
